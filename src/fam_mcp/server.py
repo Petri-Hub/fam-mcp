@@ -15,7 +15,7 @@ dotenv.load_dotenv()
 
 FAM_MCP_VERSION = version("fam-mcp")
 FAM_MCP_NAME = os.getenv("FAM_MCP_NAME") or "fam"
-FAM_URL = os.getenv("FAM_URL") or "https://www.famportal.com.br"
+FAM_URL = os.getenv("FAM_URL") or "https://www.portalfam.com.br"
 FAM_USERNAME = os.getenv("FAM_USERNAME")
 FAM_PASSWORD = os.getenv("FAM_PASSWORD")
 
@@ -26,6 +26,7 @@ For "what is due", "what is coming up" or "what is on my agenda" questions call 
 Dates are ISO 8601 in America/Sao_Paulo. Grades are 0-10 numbers; null means not graded yet.
 The portal is slow (several seconds per page): prefer one broad call over many narrow ones.
 Failures return {"error": {"code", "message", "retryable", "tool"}}; retry only when retryable is true.
+Error AU-002 means the portal wants a verification code e-mailed to the student. Tell the user to run `uvx fam-mcp mfa` in a terminal (it asks for the CPF, password and code); then retry the same tool, no restart needed.
 """
 
 portal = Portal(FAM_URL, FAM_USERNAME or "", FAM_PASSWORD or "") 

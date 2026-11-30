@@ -92,6 +92,16 @@ FAM MCP is a local **stdio** server published on PyPI. It requires Python 3.14 o
 
 Replace the example values with your credentials. Keep populated user configuration files private, and never commit real credentials to a repository.
 
+### First sign-in: the verification code
+
+The portal asks for a 6-digit code that it e-mails to your institutional address when you sign in from a device it does not know. An assistant cannot read that e-mail, so answer the code once, in a terminal:
+
+```sh
+uvx fam-mcp mfa
+```
+
+The command asks for your CPF, your password (hidden while you type) and the code, then tells the portal to trust this device for 30 days. If `FAM_USERNAME` or `FAM_PASSWORD` is set in your shell it uses them instead of asking, and `--username YOUR_CPF` fills in the CPF. There is deliberately no password flag: it would end up in your shell history and in the process list. The trust cookie is saved in `~/.local/state/fam-mcp/device.json` (set `FAM_STATE_DIR` to move it), readable only by you, and the server uses it to sign in on its own. Repeat the command when it expires. Until then, tools answer with error `AU-002` instead of asking the portal again, so you are not flooded with e-mails.
+
 ### Client-specific instructions
 
 The examples below cover Claude Code, Claude Desktop, OpenAI Codex, OpenCode, Gemini CLI, Grok Build, DeepSeek Harness, Cursor, VS Code with GitHub Copilot, Zed, Cline, Roo Code, and Continue. Claude.ai and ChatGPT in a browser are covered too; they require a remote MCP server, while FAM MCP currently runs locally over stdio.
@@ -368,7 +378,9 @@ Dates and numbers always come in the same format, and every id the assistant nee
 ├── assets/             # the How it works diagram, as an editable Excalidraw file and its SVG
 ├── src/fam_mcp
 │   ├── server.py       # the MCP server: instructions, middleware and the login at startup
-│   ├── portal.py       # the session with the portal: login, re-login, retries, decoding
+│   ├── portal.py       # the session with the portal: login, verification code, re-login, retries, decoding
+│   ├── mfa.py          # `fam-mcp mfa`: answers the e-mailed code once and trusts the device
+│   ├── device.py       # where the trusted-device cookie is kept
 │   ├── middleware.py   # turns every failure into the JSON error
 │   ├── errors.py       # the error hierarchy, one class per failure
 │   ├── constants.py    # the error codes and their messages
@@ -409,7 +421,7 @@ What's already in place:
 - [httpx](https://www.python-httpx.org): the HTTP client
 - [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/): the HTML parser
 - [uv](https://docs.astral.sh/uv/): how the project is run
-- [FAM](https://www.famportal.com.br): the portal this server reads
+- [FAM](https://www.portalfam.com.br): the portal this server reads
 
 ## Starred by students
 

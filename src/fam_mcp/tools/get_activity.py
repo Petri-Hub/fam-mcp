@@ -9,8 +9,6 @@ from ..utils import parse_date, parse_datetime, parse_number, require, text
 
 import re
 
-from urllib.parse import urlparse
-
 # Blocks inside the description cell that are exposed through their own fields.
 SEPARATE_SECTIONS = {"Material Associado", "Período de Vigência"}
 
@@ -36,7 +34,7 @@ def parse_materials(soup) -> list[tuple[str, str, str]]:
 
 def is_external(url: str) -> bool:
   """Teachers can attach a plain link (e.g. Google Classroom) instead of a file; only files live on the portal host."""
-  return not (urlparse(url).hostname or "").endswith("famportal.com.br")
+  return not portal.owns(url)
 
 def _value_below(soup, label: str):
   """The cell in the row below a 'Título da Atividade:'-style label cell."""

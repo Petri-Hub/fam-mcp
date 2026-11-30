@@ -41,6 +41,12 @@ class PortalNotFoundError(PortalError):
 class AuthenticationError(PortalError):
   details = ErrorDetails.AUTHENTICATION_ERROR
 
+class MfaRequiredError(AuthenticationError):
+  details = ErrorDetails.MFA_REQUIRED_ERROR
+
+class MfaCodeInvalidError(AuthenticationError):
+  details = ErrorDetails.MFA_CODE_INVALID_ERROR
+
 class ConfigurationError(Error):
   details = ErrorDetails.CONFIGURATION_ERROR
 
