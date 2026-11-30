@@ -1,7 +1,7 @@
 import asyncio
 import sys
 
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -33,6 +33,15 @@ class Portal:
     """Build the HTTP client: 30 s timeout (10 s to connect) and no automatic redirects, because a redirect is how the portal signals both a successful login and an expired session."""
     return httpx.AsyncClient(base_url=self._base_url, timeout=httpx.Timeout(30, connect=10), follow_redirects=False)
 
+  def owns(self, url: str) -> bool:
+    """True when url is served by the portal (a relative url like /arquivo.php?c=... or one on the portal host), False for any external link."""
+    host = urlparse(url).hostname
+    return host is None or host.lower() == self._host.lower()
+
+  def absolute(self, url: str) -> str:
+    """Full address of a portal url, relative or not."""
+    return urljoin(self._base_url, url)
+
   async def start(self) -> None:
     """Log in when the server starts. A failure is only logged, so the server still starts; the first tool call tries again and reports the error to the client."""
     try:
@@ -54,7 +63,7 @@ class Portal:
         return
 
       self._client.cookies.clear()
-      response = await self._client.post("fam/validacao.php", data={"user": self._username, "senha": self._password})
+      response = await self._client.post("validacao.php", data={"user": self._username, "senha": self._password})
       self._raise_for_status(response)
       self._sid = response.cookies.get("PHPSESSID")
 
@@ -66,7 +75,7 @@ class Portal:
 
       # A CPA survey page can replace the home page until it is dismissed; this is the "answer later" request.
       self._restore_cookie()
-      await self._client.post("fam/pg_portal.php", params={"frame": "frame_avisos.php", "entrada": "X", "libera_menu": "X"}, data={"libera_menu": ""})
+      await self._client.post("pg_portal.php", params={"frame": "frame_avisos.php", "entrada": "X", "libera_menu": "X"}, data={"libera_menu": ""})
       self._session += 1
 
   def _restore_cookie(self) -> None:
@@ -113,22 +122,27 @@ class Portal:
 
   async def page(self, frame: str, **params: str | int) -> BeautifulSoup:
     """GET pg_portal.php?frame=<frame>&... and return the parsed HTML. Extra keyword arguments become query parameters."""
-    response = await self.get("fam/pg_portal.php", params={"frame": frame, **params})
+    response = await self.get("pg_portal.php", params={"frame": frame, **params})
     return to_soup(self._decode(response))
 
   async def page_post(self, frame: str, data: dict, **params: str | int) -> BeautifulSoup:
     """Same as page(), for the few read-only screens that need a form POST; data is the form body."""
-    response = await self.post("fam/pg_portal.php", params={"frame": frame, **params}, data=data)
+    response = await self.post("pg_portal.php", params={"frame": frame, **params}, data=data)
     return to_soup(self._decode(response))
 
   @staticmethod
   def _decode(response: httpx.Response) -> str:
-    """The portal declares ISO-8859-1 but serves Windows-1252 (a teacher's pasted en dash arrives as byte 0x96); cp1252 is identical for every other character."""
-    return response.content.decode("cp1252", errors="replace")
+    """The portal now serves UTF-8. The old one declared ISO-8859-1 but served Windows-1252 (a teacher's pasted en dash arrived as byte 0x96),
+    so fall back to cp1252, identical to ISO-8859-1 for every other character, when the bytes are not valid UTF-8."""
+    try:
+      return response.content.decode("utf-8")
+    except UnicodeDecodeError:
+      return response.content.decode("cp1252", errors="replace")
 
   @staticmethod
   def _session_expired(response: httpx.Response) -> bool:
-    """True when the portal redirected to its login page (index.php), meaning the session is no longer valid."""
+    """True when the portal redirected to its login page, meaning the session is no longer valid.
+    The portal sends an anonymous request to frame_index.php, and index.php is the login page itself."""
     return response.is_redirect and "index.php" in response.headers.get("location", "")
 
   @staticmethod

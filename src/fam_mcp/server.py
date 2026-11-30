@@ -15,7 +15,7 @@ dotenv.load_dotenv()
 
 FAM_MCP_VERSION = version("fam-mcp")
 FAM_MCP_NAME = os.getenv("FAM_MCP_NAME") or "fam"
-FAM_URL = os.getenv("FAM_URL") or "https://www.famportal.com.br"
+FAM_URL = os.getenv("FAM_URL") or "https://www.portalfam.com.br"
 FAM_USERNAME = os.getenv("FAM_USERNAME")
 FAM_PASSWORD = os.getenv("FAM_PASSWORD")
 

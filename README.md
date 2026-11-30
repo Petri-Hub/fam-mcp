@@ -409,7 +409,7 @@ What's already in place:
 - [httpx](https://www.python-httpx.org): the HTTP client
 - [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/): the HTML parser
 - [uv](https://docs.astral.sh/uv/): how the project is run
-- [FAM](https://www.famportal.com.br): the portal this server reads
+- [FAM](https://www.portalfam.com.br): the portal this server reads
 
 ## Starred by students
 

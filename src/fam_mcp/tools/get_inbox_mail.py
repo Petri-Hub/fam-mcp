@@ -30,7 +30,7 @@ async def get_inbox_mail(
     type_label = row.find("font", class_="Mensagens")
     attachments.append(MailAttachment(
       name=text(row.find("td")),
-      url=link["value"],
+      url=portal.absolute(link["value"]),
       type=text(type_label) or None
     ))
 
